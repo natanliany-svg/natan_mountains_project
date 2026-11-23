@@ -37,13 +37,25 @@ export class AuthService {
       firstName: registerDto.firstName,
       lastName: registerDto.lastName,
     });
-    const savedUser = await this.userRepository.save(newUser);
-
-    const { password: _password, ...result } = savedUser;
-    return {
-      message: 'User registered successfully',
-      user: result,
-    };
+    try {
+      const savedUser = await this.userRepository.save(newUser);
+      const { password: _password, ...result } = savedUser;
+      return {
+        message: 'User registered successfully',
+        user: result,
+      };
+    } catch (err: any) {
+      if (
+        err?.number === 2627 ||
+        err?.number === 2601 ||
+        err?.code === '23505' ||
+        err?.message?.includes('duplicate') ||
+        err?.message?.includes('UNIQUE')
+      ) {
+        throw new ConflictException('Email already exists');
+      }
+      throw err;
+    }
   }
 
   // (#18)
@@ -81,7 +93,18 @@ export class AuthService {
 
   // (#19)
   async refresh(user: AuthenticatedUser) {
-    const payload = { sub: user.userId, email: user.email, role: user.role };
+    const userInDb = await this.userRepository.findOne({
+      where: { id: user.userId },
+    });
+    if (!userInDb) {
+      throw new UnauthorizedException('User no longer exists');
+    }
+
+    const payload = {
+      sub: userInDb.id,
+      email: userInDb.email,
+      role: userInDb.role,
+    };
     const token = await this.jwtService.signAsync(payload);
 
     return {

@@ -19,7 +19,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET', 'secretKey'),
+        secret: configService.getOrThrow<string>('JWT_SECRET'),
         signOptions: {
           expiresIn: (configService.get('JWT_EXPIRES_IN') || '1d') as any,
         },

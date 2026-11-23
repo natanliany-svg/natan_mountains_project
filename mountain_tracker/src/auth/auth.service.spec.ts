@@ -106,6 +106,12 @@ describe('AuthService', () => {
 
   // (#55)
   it('refreshes token for authenticated user', async () => {
+    mockRepo.findOne.mockResolvedValueOnce({
+      id: 7,
+      email: 'admin@mountain.com',
+      role: UserRole.ADMIN,
+    });
+
     const res = await service.refresh({
       userId: 7,
       email: 'admin@mountain.com',

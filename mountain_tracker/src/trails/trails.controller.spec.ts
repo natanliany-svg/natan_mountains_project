@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { TrailsController } from './trails.controller.js';
 import { TrailsService } from './trails.service.js';
+import { User } from '../auth/entities/user.entity.js';
 
 // (#60)
 describe('TrailsController', () => {
@@ -26,6 +28,10 @@ describe('TrailsController', () => {
         {
           provide: TrailsService,
           useValue: mockService,
+        },
+        {
+          provide: getRepositoryToken(User),
+          useValue: { findOne: vi.fn() },
         },
       ],
     }).compile();

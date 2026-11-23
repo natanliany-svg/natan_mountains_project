@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { MountainsController } from './mountains.controller.js';
 import { MountainsService } from './mountains.service.js';
+import { User } from '../auth/entities/user.entity.js';
 
 // (#58)
 describe('MountainsController', () => {
@@ -30,6 +32,10 @@ describe('MountainsController', () => {
         {
           provide: MountainsService,
           useValue: mockService,
+        },
+        {
+          provide: getRepositoryToken(User),
+          useValue: { findOne: vi.fn() },
         },
       ],
     }).compile();
