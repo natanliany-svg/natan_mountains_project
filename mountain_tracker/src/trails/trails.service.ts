@@ -1,9 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Trail } from './entities/trail.entity.js';
 import { Mountain } from '../mountains/entities/mountain.entity.js';
 import { CreateTrailDto, UpdateTrailDto } from '../entities.dto.js';
+import { AuthenticatedUser } from '../auth/strategies/jwt.strategy.js';
+import { UserRole } from '../auth/entities/user.entity.js';
 
 // (#43)
 @Injectable()
@@ -27,6 +33,7 @@ export class TrailsService {
   // (#43)
   async create(
     mountainId: number,
+    userId: number | undefined,
     createTrailDto: CreateTrailDto,
   ): Promise<Trail> {
     const mountain = await this.mountainRepository.findOne({
@@ -38,6 +45,7 @@ export class TrailsService {
 
     const trail = this.trailRepository.create({
       mountainId,
+      userId,
       name: createTrailDto.name,
       length: createTrailDto.length,
       estimatedTime: createTrailDto.estimatedTime,
@@ -48,10 +56,22 @@ export class TrailsService {
   }
 
   // (#43)
-  async update(id: number, updateTrailDto: UpdateTrailDto): Promise<Trail> {
+  async update(
+    id: number,
+    user: AuthenticatedUser,
+    updateTrailDto: UpdateTrailDto,
+  ): Promise<Trail> {
     const trail = await this.trailRepository.findOne({ where: { id } });
     if (!trail) {
       throw new NotFoundException('Trail not found');
+    }
+
+    if (
+      trail.userId &&
+      trail.userId !== user.userId &&
+      user.role !== UserRole.ADMIN
+    ) {
+      throw new ForbiddenException('You can only update your own trails');
     }
 
     Object.assign(trail, updateTrailDto);

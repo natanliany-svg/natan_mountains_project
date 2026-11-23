@@ -36,7 +36,6 @@ export class ReviewsService {
         createdAt: true,
         user: {
           id: true,
-          email: true,
           firstName: true,
           lastName: true,
         },

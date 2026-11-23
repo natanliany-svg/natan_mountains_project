@@ -32,6 +32,7 @@ export interface Mountain {
 export interface Trail {
   id: number;
   mountainId: number;
+  userId?: number;
   name: string;
   length: number;
   estimatedTime: number;
@@ -49,7 +50,7 @@ export interface Review {
   createdAt: string;
   user?: {
     id: number;
-    email: string;
+    email?: string;
     firstName: string;
     lastName: string;
   };

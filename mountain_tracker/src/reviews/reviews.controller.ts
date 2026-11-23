@@ -23,6 +23,8 @@ export class ReviewsController {
   constructor(private readonly reviewsService: ReviewsService) {}
 
   // (#51)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get('mountains/:mountainId/reviews')
   async findByMountain(@Param('mountainId', ParseIntPipe) mountainId: number) {
     return await this.reviewsService.findByMountain(mountainId);

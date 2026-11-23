@@ -57,7 +57,7 @@ describe('TrailsService', () => {
   it('throws NotFoundException when creating trail for non-existent mountain', async () => {
     mockMountainRepo.findOne.mockResolvedValueOnce(null);
     await expect(
-      service.create(999, {
+      service.create(999, 1, {
         name: 'Summit Trail',
         length: 5,
         estimatedTime: 120,
@@ -69,9 +69,13 @@ describe('TrailsService', () => {
 
   // (#59)
   it('throws NotFoundException when updating or removing non-existent trail', async () => {
-    await expect(service.update(999, { name: 'Updated' })).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      service.update(
+        999,
+        { userId: 1, email: 'user@mountain.com', role: 'user' as any },
+        { name: 'Updated' },
+      ),
+    ).rejects.toThrow(NotFoundException);
     await expect(service.remove(999)).rejects.toThrow(NotFoundException);
   });
 });

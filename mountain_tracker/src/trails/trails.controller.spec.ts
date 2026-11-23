@@ -14,6 +14,12 @@ describe('TrailsController', () => {
     remove: ReturnType<typeof vi.fn>;
   };
 
+  const mockUser = {
+    userId: 1,
+    email: 'user@mountain.com',
+    role: 'user' as any,
+  };
+
   beforeEach(async () => {
     mockService = {
       findByMountain: vi.fn().mockResolvedValue([]),
@@ -49,17 +55,27 @@ describe('TrailsController', () => {
     await controller.findByMountain(1);
     expect(mockService.findByMountain).toHaveBeenCalledWith(1);
 
-    await controller.create(1, {
+    await controller.create(
+      1,
+      { user: mockUser } as any,
+      {
+        name: 'Summit Loop',
+        length: 4.5,
+        estimatedTime: 90,
+        difficultyLevel: 3,
+        isCircular: true,
+      },
+    );
+    expect(mockService.create).toHaveBeenCalledWith(1, mockUser.userId, {
       name: 'Summit Loop',
       length: 4.5,
       estimatedTime: 90,
       difficultyLevel: 3,
       isCircular: true,
     });
-    expect(mockService.create).toHaveBeenCalledOnce();
 
-    await controller.update(10, { isCircular: false });
-    expect(mockService.update).toHaveBeenCalledWith(10, { isCircular: false });
+    await controller.update(10, { user: mockUser } as any, { isCircular: false });
+    expect(mockService.update).toHaveBeenCalledWith(10, mockUser, { isCircular: false });
 
     await controller.remove(10);
     expect(mockService.remove).toHaveBeenCalledWith(10);
