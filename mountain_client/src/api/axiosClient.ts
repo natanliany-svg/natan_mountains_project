@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken } from '../utils/tokenUtils';
+import { getToken, removeToken } from '../utils/tokenUtils';
 
 // (#9)
 export const axiosClient = axios.create({
@@ -14,6 +14,24 @@ axiosClient.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// (#9)
+axiosClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      removeToken();
+      if (
+        typeof window !== 'undefined' &&
+        window.location.pathname !== '/login' &&
+        window.location.pathname !== '/register'
+      ) {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  },
+);
 
 // (#9)
 export function getApiErrorMessage(err: unknown, fallback: string): string {

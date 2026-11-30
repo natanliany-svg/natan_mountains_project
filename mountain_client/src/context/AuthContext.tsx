@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import type { JwtPayload } from '../types';
 import {
   decodeToken,
@@ -19,20 +19,16 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // (#26)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<JwtPayload | null>(null);
-
   // (#26)
-  useEffect(() => {
+  const [user, setUser] = useState<JwtPayload | null>(() => {
     const token = getToken();
     if (token) {
       const decoded = decodeToken(token);
-      if (decoded) {
-        setUser(decoded);
-      } else {
-        removeToken();
-      }
+      if (decoded) return decoded;
+      removeToken();
     }
-  }, []);
+    return null;
+  });
 
   // (#26)
   const login = (token: string) => {
