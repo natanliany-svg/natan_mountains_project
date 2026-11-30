@@ -319,6 +319,17 @@ describe('MountainTracker API (e2e)', () => {
       .expect(201);
 
     await request(app.getHttpServer())
+      .get('/mountains/1/reviews')
+      .expect(401);
+
+    const getReviewsRes = await request(app.getHttpServer())
+      .get('/mountains/1/reviews')
+      .set('Authorization', `Bearer ${hikerToken}`)
+      .expect(200);
+    expect(getReviewsRes.body).toHaveLength(1);
+    expect(getReviewsRes.body[0].user?.email).toBeUndefined();
+
+    await request(app.getHttpServer())
       .delete(`/reviews/${reviewRes.body.id}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
